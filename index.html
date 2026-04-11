@@ -1,652 +1,446 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cashier Collection System</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Cashier System | Smart Shortage Reduction</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root{
-      --bg:#f4f6f9; --card:#ffffff; --ink:#22324a; --muted:#6b7280; --line:#e5e7eb;
-      --primary:#1e3a5f; --success:#10b981; --warning:#f59e0b; --danger:#b02a37;
-    }
-    body { font-family: "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); padding: 20px; }
-    .container { max-width: 1200px; margin: 0 auto; }
-    .card { background: var(--card); border:1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow:0 4px 14px rgba(0,0,0,.05); margin-bottom: 18px; }
-    .app-title { font-size: 1.7rem; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
-    .subtitle { color: var(--muted); margin-bottom: 16px; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom: 18px; }
-    .user-pill { background:#f8fafc; border:1px solid var(--line); border-radius: 999px; padding: 10px 14px; font-weight: 700; color: var(--primary); }
-    .row { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:14px; }
-    .row-3 { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:14px; }
-    .row-4 { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:14px; }
-    label { display:block; font-size:.9rem; color:#445; margin: 8px 0 6px; font-weight:600; }
-    input, select, textarea { width:100%; border:1px solid #d7dce3; background:#fbfcfe; border-radius:12px; padding: 12px 13px; font-size:15px; }
-    input:focus, select:focus, textarea:focus { outline:none; border-color:#9fb5d1; background:#fff; }
-    button { border:none; border-radius:12px; padding: 12px 16px; font-size:15px; font-weight: 800; cursor:pointer; }
-    .primary-btn { background: var(--primary); color:#fff; }
-    .secondary-btn { background:#e9eef6; color: var(--primary); }
-    .success-btn { background: var(--success); color:#fff; }
-    .danger-btn { background: var(--danger); color:#fff; }
-    .tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom: 16px; }
-    .tab { background:#f4f7fb; color:var(--primary); border:1px solid var(--line); min-width: 140px; }
-    .tab.active { background: var(--primary); color: #fff; }
-    .hidden { display:none !important; }
-    .alert { display:none; padding: 12px 14px; border-radius: 12px; margin-bottom: 12px; font-weight:700; }
-    .alert.show { display:block; }
-    .alert.success { background:#e8f8f1; color:#0f7d57; }
-    .alert.error { background:#fdecec; color:#a22b37; }
-    .alert.warning { background:#fff6db; color:#9a6a00; }
-    .stat-box { background:#f8fafc; border:1px solid var(--line); border-radius:14px; padding:18px; text-align:center; }
-    .stat-label { color:var(--muted); font-size:.9rem; margin-bottom:8px; }
-    .stat-value { font-size:1.55rem; font-weight:800; color:var(--primary); }
-    .stat-value.success { color:var(--success); }
-    .stat-value.warning { color:var(--warning); }
-    .section-title { font-size:1.1rem; font-weight:800; color: var(--primary); margin-bottom: 14px; }
-    .badge { display:inline-block; margin-left:10px; padding:4px 10px; border-radius:999px; background:#eef4ff; color:var(--primary); font-size:.78rem; font-weight:800; }
-    .overlay { position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:center; justify-content:center; z-index:9999; padding:16px; }
-    .overlay.show { display:flex; }
-    .overlay-card { background:#fff; border-radius:16px; border:1px solid var(--line); padding:22px; width:min(420px, 92vw); text-align:center; }
-    .spinner { width:42px; height:42px; border:4px solid #e5e7eb; border-top-color:var(--primary); border-radius:50%; margin: 0 auto 12px; animation: spin .9s linear infinite; }
+    body { font-family: 'Segoe UI', Roboto, system-ui, sans-serif; background: #f0f4f9; padding: 20px; color: #1e293b; }
+    .container { max-width: 1300px; margin: 0 auto; }
+    .card { background: white; border-radius: 20px; padding: 22px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border: 1px solid #e2e8f0; }
+    .app-title { font-size: 1.7rem; font-weight: 800; color: #0f3b5f; margin-bottom: 6px; }
+    .subtitle { color: #5b6e8c; font-size: 0.85rem; margin-bottom: 12px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .user-pill { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 40px; padding: 8px 18px; font-weight: 700; font-size: 0.85rem; }
+    .row { display: grid; grid-template-columns: repeat(2,1fr); gap: 18px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .row-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+    label { display: block; font-size: 0.75rem; font-weight: 800; color: #334155; margin: 8px 0 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+    input, select { width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 14px; background: white; font-size: 0.9rem; }
+    input:focus, select:focus { outline: none; border-color: #0f3b5f; box-shadow: 0 0 0 2px rgba(15,59,95,0.1); }
+    button { border: none; border-radius: 40px; padding: 10px 20px; font-weight: 700; cursor: pointer; transition: 0.15s; font-size: 0.85rem; }
+    .primary-btn { background: #0f3b5f; color: white; }
+    .secondary-btn { background: #eef2ff; color: #0f3b5f; border: 1px solid #e2e8f0; }
+    .success-btn { background: #0f7b4e; color: white; }
+    .danger-btn { background: #b91c1c; color: white; }
+    .tabs { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tab { background: #f1f5f9; color: #0f3b5f; border-radius: 40px; padding: 8px 24px; font-weight: 800; border: 1px solid #e2e8f0; cursor: pointer; }
+    .tab.active { background: #0f3b5f; color: white; }
+    .hidden { display: none !important; }
+    .alert { padding: 12px 18px; border-radius: 18px; margin-bottom: 16px; font-weight: 600; display: none; }
+    .alert.show { display: block; }
+    .alert.success { background: #e6f7ec; color: #0b5e2e; border-left: 4px solid #10b981; }
+    .alert.error { background: #fee9e6; color: #b91c1c; border-left: 4px solid #f97316; }
+    .stat-box { background: #fafcff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 16px; text-align: center; }
+    .stat-label { color: #5b6e8c; font-size: 0.7rem; font-weight: 700; margin-bottom: 6px; }
+    .stat-value { font-size: 1.5rem; font-weight: 800; color: #0f3b5f; }
+    .stat-value.success { color: #0f7b4e; }
+    .stat-value.warning { color: #d97706; }
+    .section-title { font-size: 1.1rem; font-weight: 800; color: #0f3b5f; margin-bottom: 16px; border-left: 4px solid #0f3b5f; padding-left: 12px; }
+    .badge { display: inline-block; margin-left: 12px; padding: 4px 12px; border-radius: 40px; background: #eef2ff; font-size: 0.7rem; }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: none; align-items: center; justify-content: center; z-index: 9999; backdrop-filter: blur(2px); }
+    .overlay.show { display: flex; }
+    .overlay-card { background: white; border-radius: 28px; padding: 24px; width: 300px; text-align: center; }
+    .spinner { width: 40px; height: 40px; border: 3px solid #e2e8f0; border-top-color: #0f3b5f; border-radius: 50%; margin: 0 auto 12px; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    table { width:100%; border-collapse: collapse; }
-    th, td { padding: 10px; border-bottom:1px solid #eef2f7; text-align:left; font-size:.92rem; }
-    th { position:sticky; top:0; background: var(--primary); color:#fff; }
-    #searchWrap { max-height:420px; overflow:auto; border:1px solid var(--line); border-radius:12px; }
-    .login-card { max-width:480px; margin: 40px auto 0; }
-    .muted { color: var(--muted); }
-    @media (max-width: 860px){
-      .row, .row-3, .row-4 { grid-template-columns: 1fr; }
-      body { padding: 14px; }
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #edf2f7; text-align: left; }
+    th { background: #0f3b5f; color: white; position: sticky; top: 0; }
+    #searchWrap { max-height: 460px; overflow: auto; border-radius: 20px; border: 1px solid #e2e8f0; }
+    .reason-row { background: #fefaf5; border-radius: 18px; padding: 12px; margin-bottom: 12px; border: 1px solid #fee2e2; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .reason-row select { flex: 2; min-width: 140px; }
+    .reason-row .reasonOther { flex: 2; display: none; }
+    .reason-row .reasonAmount { flex: 1; min-width: 120px; }
+    .reason-row .removeReasonBtn { background: #fee2e2; color: #b91c1c; padding: 10px 16px; }
+    .diff-panel { background: #f8fafc; border-radius: 20px; padding: 16px; margin-top: 12px; text-align: center; }
+    .shortage-badge { display: inline-block; padding: 6px 14px; border-radius: 40px; font-weight: 800; margin-top: 8px; }
+    .shortage-badge.warning { background: #fef3c7; color: #b45309; }
+    .shortage-badge.success { background: #e6f7ec; color: #0b5e2e; }
+    @media (max-width: 780px) { .row, .row-3, .row-4 { grid-template-columns: 1fr; } .reason-row { flex-direction: column; } }
   </style>
 </head>
 <body>
-  <div id="loadingOverlay" class="overlay">
-    <div class="overlay-card">
-      <div class="spinner"></div>
-      <div style="font-weight:800; color:#1e3a5f; margin-bottom:4px;" id="loadingTitle">Please wait…</div>
-      <div class="muted" id="loadingMsg">Processing</div>
-    </div>
+<div id="loadingOverlay" class="overlay"><div class="overlay-card"><div class="spinner"></div><div id="loadingTitle">Please wait…</div><div class="subtitle" id="loadingMsg">Processing</div></div></div>
+
+<div class="container">
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="card" style="max-width: 460px; margin: 60px auto;">
+    <div class="app-title">💰 Cashier Collection</div>
+    <div class="subtitle">Login to manage shortages & reasons</div>
+    <div id="loginAlert" class="alert"></div>
+    <label>Username</label>
+    <input type="text" id="username" placeholder="Cashier username">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Password">
+    <button class="primary-btn" id="loginBtn" style="width:100%; margin-top: 16px;">Login</button>
+    <button class="secondary-btn" id="demoFillBtn" style="width:100%; margin-top: 10px;">↺ Last username</button>
   </div>
 
-  <div class="container">
-    <div id="loginScreen" class="card login-card">
-      <div class="app-title">Cashier Collection System</div>
-      <div class="subtitle">Login to continue</div>
-      <div id="loginAlert" class="alert"></div>
+  <!-- MAIN APP -->
+  <div id="mainScreen" class="hidden">
+    <div class="topbar">
+      <div><div class="app-title">🏦 Cashier System</div><div class="subtitle">Shortage reduction • Lipa Mpesa (amount only)</div></div>
+      <div style="display: flex; gap: 10px;"><div class="user-pill" id="userDisplay">—</div><button class="secondary-btn" id="logoutBtn">Logout</button></div>
+    </div>
+    <div id="mainAlert" class="alert"></div>
 
-      <label>Username</label>
-      <input type="text" id="username" placeholder="Username">
+    <!-- WORKING DATE & REFRESH -->
+    <div class="card"><div class="row"><div><label>Working Date</label><input type="date" id="workDate"></div><div style="display: flex; align-items: end;"><button class="secondary-btn" id="refreshBtn" style="width:100%;">⟳ Refresh Dashboard</button></div></div></div>
 
-      <label>Password</label>
-      <input type="password" id="password" placeholder="Password">
-
-      <div class="row" style="margin-top:12px;">
-        <button class="primary-btn" id="loginBtn">Login</button>
-        <button class="secondary-btn" id="demoFillBtn" type="button">Fill Last Username</button>
-      </div>
+    <!-- DASHBOARD -->
+    <div class="card"><div class="section-title">Dashboard <span class="badge">Live Updates</span></div>
+      <div class="row-4"><div class="stat-box"><div class="stat-label">Office Cash</div><div class="stat-value" id="dashOffice">TZS 0</div></div>
+      <div class="stat-box"><div class="stat-label">Counted Cash</div><div class="stat-value success" id="dashCounted">TZS 0</div></div>
+      <div class="stat-box"><div class="stat-label">System Sales</div><div class="stat-value" id="dashSystemSales">TZS 0</div></div>
+      <div class="stat-box"><div class="stat-label">Difference</div><div class="stat-value warning" id="dashDiff">TZS 0</div></div></div>
+      <div class="row" style="margin-top:12px;"><div class="stat-box"><div class="stat-label">Pending Bank Deposit</div><div class="stat-value" id="dashPending">TZS 0</div></div><div class="stat-box"><div class="stat-label">Status</div><div class="muted">Reasons reduce shortage live</div></div></div>
     </div>
 
-    <div id="mainScreen" class="hidden">
-      <div class="topbar">
-        <div>
-          <div class="app-title">Cashier Collection System</div>
-          <div class="subtitle">Cash count, deposits, dashboard, and search</div>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-          <div class="user-pill" id="userDisplay">—</div>
-          <button class="secondary-btn" id="logoutBtn">Logout</button>
-        </div>
+    <!-- TABS -->
+    <div class="tabs"><button id="tabCashCount" class="tab active">📋 1. Cash Count + Reasons</button><button id="tabDeposit" class="tab">🏦 2. Bank Deposit</button><button id="tabSearch" class="tab">🔍 3. Search</button></div>
+
+    <!-- CASH COUNT TAB with live shortage reduction -->
+    <div id="cashCountTab" class="card">
+      <div class="section-title">📊 Mauzo ya Mfumo vs Cash Count</div>
+      <div class="row">
+        <div><label>Mauzo ya Mfumo (TZS)</label><input type="text" id="systemSalesAmount" placeholder="System sales total"></div>
+        <div><label>Cash Iliyohesabiwa (TZS)</label><input type="text" id="cashCountAmount" placeholder="Physical cash counted"></div>
+      </div>
+      
+      <!-- Live difference panel -->
+      <div class="diff-panel">
+        <div class="stat-label">📉 TOFAUTI (Cash - Mauzo)</div>
+        <div class="stat-value" id="cashVsSalesDiff" style="font-size: 1.8rem;">TZS 0</div>
+        <div id="shortageStatus" class="shortage-badge"></div>
+        <div id="reductionFeedback" class="subtitle" style="margin-top: 6px;"></div>
       </div>
 
-      <div id="mainAlert" class="alert"></div>
-
-      <div class="card">
-        <div class="row">
-          <div>
-            <label>Working Date</label>
-            <input type="date" id="workDate">
-          </div>
-          <div style="display:flex; align-items:end;">
-            <button class="secondary-btn" id="refreshBtn" style="width:100%;">Refresh Dashboard</button>
-          </div>
-        </div>
+      <!-- REASONS SECTION (only appears when shortage exists >= 1000) -->
+      <div id="reasonsBox" class="hidden" style="margin-top: 24px; background: #fefaf5; border-radius: 24px; padding: 18px;">
+        <div class="section-title" style="font-size: 1rem;">⚙️ Sababu za Upungufu (hupunguza tofauti)</div>
+        <div id="reasonsList" style="margin-bottom: 12px;"></div>
+        <button class="secondary-btn" id="addReasonBtn" style="width:100%; margin-top: 6px;">+ Ongeza Sababu</button>
+        <div class="subtitle" style="margin-top: 12px; font-size: 0.7rem;">💡 <strong>Lipa Mpesa:</strong> Huhitaji sababu ya maandishi, kiasi pekee kinapunguza tofauti. <strong>Other:</strong> lazima uandike sababu halisi.</div>
       </div>
-
-      <div class="card">
-        <div class="section-title">Dashboard <span class="badge">Cashier</span></div>
-        <div class="row-4">
-          <div class="stat-box">
-            <div class="stat-label">Hela Iliyobaki Ofisini</div>
-            <div class="stat-value" id="dashOffice">TZS 0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Mauzo Yaliyopo (Cash Counted)</div>
-            <div class="stat-value success" id="dashCounted">TZS 0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Mauzo ya Mfumo (System)</div>
-            <div class="stat-value" id="dashSystemSales">TZS 0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Tofauti</div>
-            <div class="stat-value warning" id="dashDiff">TZS 0</div>
-          </div>
-        </div>
-        <div class="row" style="margin-top:14px;">
-          <div class="stat-box">
-            <div class="stat-label">Hela ya Kwenda Bank</div>
-            <div class="stat-value" id="dashPending">TZS 0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Summary</div>
-            <div class="muted">System hii imebaki na cash collection, bank deposit, login, na search.</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="tabs">
-        <button id="tabCashCount" class="tab active">1. Cash Count</button>
-        <button id="tabDeposit" class="tab">2. Bank Deposit</button>
-        <button id="tabSearch" class="tab">3. Tafuta</button>
-      </div>
-
-      <div id="cashCountTab" class="card">
-        <div class="section-title">Mauzo ya Mfumo vs Cash Iliyohesabiwa</div>
-        <div class="row">
-          <div>
-            <label>Mauzo ya Mfumo (TZS)</label>
-            <input type="text" id="systemSalesAmount" placeholder="Weka mauzo ya mfumo">
-          </div>
-          <div>
-            <label>Cash Iliyohesabiwa (TZS)</label>
-            <input type="text" id="cashCountAmount" placeholder="Weka cash iliyohesabiwa">
-          </div>
-        </div>
-
-        <div class="card" style="background:#f8fafc; margin-top:12px;">
-          <div class="stat-label">Tofauti (Cash - Mauzo ya Mfumo)</div>
-          <div class="stat-value" id="cashVsSalesDiff">TZS 0</div>
-          <div class="muted" id="shortageRemainingText" style="margin-top:8px;"></div>
-        </div>
-
-        <div id="reasonsBox" class="card hidden" style="background:#fcfcfd;">
-          <div class="section-title">Sababu za Upungufu</div>
-          <div id="reasonsList"></div>
-          <button class="secondary-btn" id="addReasonBtn" style="margin-top:10px; width:100%;">+ Ongeza Sababu</button>
-          <div class="muted" style="margin-top:10px;">Ukichagua Other lazima uandike sababu halisi.</div>
-        </div>
-
-        <label>Maelezo (hiari)</label>
-        <input type="text" id="cashCountNote" placeholder="Optional note">
-
-        <button class="primary-btn" id="saveCashAndSalesBtn" style="margin-top:12px;">Save Mauzo + Cash</button>
-
-        <template id="reasonTemplate">
-          <div class="reason-row" style="display:grid; grid-template-columns:2fr 2fr 1.2fr auto; gap:10px; margin-bottom:8px;">
-            <select class="reasonType">
-              <option value="">Chagua Sababu</option>
-              <option value="Lipa Mpesa">Lipa Mpesa</option>
-              <option value="Other">Other</option>
-            </select>
-            <input type="text" class="reasonOther hidden" placeholder="Andika sababu (ikiwa Other)">
-            <input type="text" class="reasonAmount" placeholder="Kiasi">
-            <button type="button" class="secondary-btn removeReasonBtn">✕</button>
-          </div>
-        </template>
-      </div>
-
-      <div id="depositTab" class="card hidden">
-        <div class="section-title">Bank Deposit</div>
-        <div class="row">
-          <div>
-            <label>Deposit from Office Cash (TZS)</label>
-            <input type="text" id="depositOffice" placeholder="0">
-          </div>
-          <div>
-            <label>Cash aliyopewa Director (TZS)</label>
-            <input type="text" id="depositDirector" placeholder="0">
-          </div>
-        </div>
-
-        <label>Maelezo</label>
-        <input type="text" id="depositNote" placeholder="e.g., CRDB deposit slip #...">
-
-        <button class="primary-btn" id="saveDepositBtn" style="margin-top:12px;">Save Deposit</button>
-      </div>
-
-      <div id="searchTab" class="card hidden">
-        <div class="section-title">Tafuta Transactions</div>
-        <div class="row-3">
-          <div>
-            <label>Tarehe Kuanzia</label>
-            <input type="date" id="searchDateFrom">
-          </div>
-          <div>
-            <label>Tarehe Mpaka</label>
-            <input type="date" id="searchDateTo">
-          </div>
-          <div>
-            <label>Aina</label>
-            <select id="searchType">
-              <option value="">Zote</option>
-              <option value="CASH_COUNT">Cash Count</option>
-              <option value="CASH_REASON">Cash Reasons</option>
-              <option value="DEPOSIT">Deposit</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="row-3">
-          <div>
-            <label>Chanzo</label>
-            <select id="searchSource">
-              <option value="">Zote</option>
-              <option value="OFFICE">Office</option>
-              <option value="DIRECTOR">Director</option>
-              <option value="SYSTEM">System</option>
-              <option value="REASON">Reason</option>
-            </select>
-          </div>
-          <div>
-            <label>Category</label>
-            <input type="text" id="searchCategoryText" placeholder="e.g. Deposit, System Sales">
-          </div>
-          <div style="display:flex; align-items:end;">
-            <button class="primary-btn" id="searchBtn" style="width:100%;">Tafuta</button>
-          </div>
-        </div>
-
-        <div class="row" style="margin-top:12px;">
-          <button class="secondary-btn" id="exportSearchBtn" style="width:100%;">Export Results</button>
-        </div>
-
-        <div id="searchWrap" style="margin-top:14px;">
-          <table>
-            <thead>
-              <tr>
-                <th>Tarehe</th>
-                <th>Aina</th>
-                <th>Category</th>
-                <th>Kiasi</th>
-                <th>Chanzo</th>
-                <th>Maelezo</th>
-                <th>Cashier</th>
-              </tr>
-            </thead>
-            <tbody id="searchResultsBody">
-              <tr><td colspan="7" style="text-align:center; padding:18px;">Bonyeza "Tafuta" kuona matokeo</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div id="searchSummary" style="margin-top:10px; font-weight:800; text-align:right;">Jumla: TZS 0</div>
-      </div>
+      
+      <label>Maelezo (optional)</label>
+      <input type="text" id="cashCountNote" placeholder="Overall note">
+      <button class="primary-btn" id="saveCashAndSalesBtn" style="margin-top: 18px;">💾 Save Cash & System Sales</button>
     </div>
+
+    <!-- DEPOSIT TAB -->
+    <div id="depositTab" class="card hidden"><div class="section-title">🏦 Bank Deposit</div><div class="row"><div><label>Deposit from Office (TZS)</label><input type="text" id="depositOffice" placeholder="Amount"></div><div><label>Cash to Director (TZS)</label><input type="text" id="depositDirector" placeholder="Amount"></div></div><label>Maelezo</label><input type="text" id="depositNote" placeholder="Reference / slip"><button class="primary-btn" id="saveDepositBtn" style="margin-top:16px;">Save Deposit</button></div>
+
+    <!-- SEARCH TAB -->
+    <div id="searchTab" class="card hidden"><div class="section-title">🔍 Tafuta Transactions</div><div class="row-3"><div><label>Kuanzia</label><input type="date" id="searchDateFrom"></div><div><label>Mpaka</label><input type="date" id="searchDateTo"></div><div><label>Aina</label><select id="searchType"><option value="">Zote</option><option value="CASH_COUNT">Cash Count</option><option value="CASH_REASON">Cash Reasons</option><option value="DEPOSIT">Deposit</option></select></div></div><div class="row-3"><div><label>Chanzo</label><select id="searchSource"><option value="">Zote</option><option value="OFFICE">Office</option><option value="DIRECTOR">Director</option><option value="SYSTEM">System</option><option value="REASON">Reason</option></select></div><div><label>Category</label><input type="text" id="searchCategoryText" placeholder="Keyword"></div><div><button class="primary-btn" id="searchBtn" style="width:100%;">🔎 Tafuta</button></div></div><button class="secondary-btn" id="exportSearchBtn" style="width:100%; margin-top:8px;">📎 Export CSV</button><div id="searchWrap"><table><thead><tr><th>Tarehe</th><th>Aina</th><th>Category</th><th>Kiasi</th><th>Chanzo</th><th>Maelezo</th><th>Cashier</th></tr></thead><tbody id="searchResultsBody"><tr><td colspan="7" style="text-align:center;">Bonyeza Tafuta</td></tr></tbody></table></div><div id="searchSummary" style="text-align:right; font-weight:800; margin-top:12px;"></div></div>
   </div>
+</div>
 
 <script>
+// ======================== CONFIG ==========================
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzS65VR2IOqbcYwNUjtQnrwutJsPaV3Z1mskYYyuC87IAX1IZeM0mssYRiFwLGaTOOx/exec";
-const APP_MODE = "CASHIER";
+let currentUser = null, sessionToken = null, dashboardData = {};
 
-let currentUser = null;
-let sessionToken = null;
-let dashboardData = {};
-
-function $(id){ return document.getElementById(id); }
-function setOverlay(show, title='Please wait…', msg='Processing…'){
-  $('loadingTitle').textContent = title;
-  $('loadingMsg').textContent = msg;
-  $('loadingOverlay').classList.toggle('show', !!show);
-}
-function showAlert(msg, type='success', target='main'){
-  const el = target === 'login' ? $('loginAlert') : $('mainAlert');
-  el.className = `alert show ${type}`;
-  el.textContent = msg;
-  clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove('show'), 4500);
-}
-function todayISO(){
-  const d = new Date();
-  const mm = String(d.getMonth()+1).padStart(2,'0');
-  const dd = String(d.getDate()).padStart(2,'0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
-}
-function formatNumber(n){
-  return Number(n || 0).toLocaleString('en-US');
-}
-function parseMoney(v){
-  return Number(String(v || '').replace(/[^\d.-]/g,'') || 0);
-}
+// DOM helpers
+function $(id) { return document.getElementById(id); }
+function setOverlay(show, title='Please wait…', msg='Processing…'){ $('loadingTitle').textContent=title; $('loadingMsg').textContent=msg; $('loadingOverlay').classList.toggle('show',!!show); }
+function showAlert(msg, type='success', target='main'){ const el = target==='login'?$('loginAlert'):$('mainAlert'); el.className=`alert show ${type}`; el.textContent=msg; clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),4000); }
+function todayISO(){ let d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function formatNumber(n){ return (Number(n)||0).toLocaleString('en-US'); }
+function parseMoney(v){ return Number(String(v||'').replace(/[^\d.-]/g,'')||0); }
 function fmtTZS(n){ return `TZS ${formatNumber(n)}`; }
-function setMoneyInputFormatting(el){
-  el.addEventListener('input', () => {
-    const caret = el.selectionStart;
-    const raw = parseMoney(el.value);
-    el.value = raw ? formatNumber(raw) : '';
-    try { el.setSelectionRange(caret, caret); } catch(e) {}
-  });
-}
-function makeRef(){
-  const rand = Math.random().toString(36).slice(2, 10);
-  return `${currentUser?.username || 'user'}-${Date.now()}-${rand}`;
-}
+function setMoneyInput(el){ el.addEventListener('input',()=>{let raw=parseMoney(el.value); el.value=raw?formatNumber(raw):'';}); }
 
-async function apiCall(action, payload = {}, auth = true, title='Please wait…', msg='Processing…'){
+// API calls
+async function apiCall(action, payload = {}, auth = true, title='Please wait…', msg='Processing…') {
   setOverlay(true, title, msg);
-  try{
-    const res = await fetch(SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        action,
-        token: auth ? sessionToken : '',
-        ...payload
-      })
-    });
+  try {
+    const body = new URLSearchParams({ action, ...payload, token: auth ? sessionToken : '' });
+    const res = await fetch(SCRIPT_URL, { method:'POST', headers:{ 'Content-Type':'application/x-www-form-urlencoded' }, body });
     const data = await res.json();
     if (!data.ok) throw new Error(data.error || 'Request failed');
     return data;
-  } finally {
-    setOverlay(false);
+  } finally { setOverlay(false); }
+}
+
+async function loadInit(date){ const data = await apiCall('getInit',{date,system:'CASHIER'},true,'Loading...','Dashboard'); renderDashboard(data.dashboard||{}); }
+function renderDashboard(d={}){ const x={ officeCash:d.officeCash??d.office??0, countedCash:d.countedCash??d.cashCounted??0, systemSales:d.systemSales??d.salesSystem??0, difference:d.difference??d.diff??0, pendingBank:d.pendingBank??d.bankPending??0 }; dashboardData=x; $('dashOffice').textContent=fmtTZS(x.officeCash); $('dashCounted').textContent=fmtTZS(x.countedCash); $('dashSystemSales').textContent=fmtTZS(x.systemSales); $('dashDiff').textContent=fmtTZS(x.difference); $('dashPending').textContent=fmtTZS(x.pendingBank); }
+function setActiveTab(tab){ ['CashCount','Deposit','Search'].forEach(t=>{ $(`tab${t}`).classList.toggle('active',t===tab); $(`${t.charAt(0).toLowerCase()+t.slice(1)}Tab`).classList.toggle('hidden',t!==tab); }); }
+
+// =============== LIVE SHORTAGE REDUCTION LOGIC ===============
+// Calculate current raw difference and total reduction from reasons (Lipa Mpesa + valid Other)
+function computeReduction() {
+  let totalReduction = 0;
+  const rows = document.querySelectorAll('#reasonsList .reason-row');
+  for (let row of rows) {
+    const typeSel = row.querySelector('.reasonType');
+    const otherInp = row.querySelector('.reasonOther');
+    const amountInp = row.querySelector('.reasonAmount');
+    if (!typeSel || !amountInp) continue;
+    const reasonType = typeSel.value;
+    let amount = parseMoney(amountInp.value);
+    if (amount <= 0) continue;
+    
+    if (reasonType === 'Lipa Mpesa') {
+      totalReduction += amount;   // Lipa Mpesa always valid, no text needed
+    } 
+    else if (reasonType === 'Other') {
+      const otherText = otherInp ? otherInp.value.trim() : '';
+      if (otherText !== '') totalReduction += amount;
+    }
+    // ignore empty selection
   }
+  return totalReduction;
 }
 
-function filterCashierDashboard(d){
-  return {
-    officeCash: d.officeCash ?? d.office ?? 0,
-    countedCash: d.countedCash ?? d.cashCounted ?? d.counted ?? 0,
-    systemSales: d.systemSales ?? d.salesSystem ?? 0,
-    difference: d.difference ?? d.diff ?? 0,
-    pendingBank: d.pendingBank ?? d.bankPending ?? d.pending ?? 0
-  };
-}
-
-function renderDashboard(d = {}){
-  const x = filterCashierDashboard(d);
-  dashboardData = x;
-  $('dashOffice').textContent = fmtTZS(x.officeCash);
-  $('dashCounted').textContent = fmtTZS(x.countedCash);
-  $('dashSystemSales').textContent = fmtTZS(x.systemSales);
-  $('dashDiff').textContent = fmtTZS(x.difference);
-  $('dashPending').textContent = fmtTZS(x.pendingBank);
-}
-
-function setActiveTab(tab){
-  ['CashCount','Deposit','Search'].forEach(t => {
-    $(`tab${t}`).classList.toggle('active', t === tab);
-    $(`${t.charAt(0).toLowerCase()+t.slice(1)}Tab`).classList.toggle('hidden', t !== tab);
-  });
-}
-
-function calcDiffUI(){
+function updateDiffAndShortageUI() {
   const system = parseMoney($('systemSalesAmount').value);
   const counted = parseMoney($('cashCountAmount').value);
-  const diff = counted - system;
-  $('cashVsSalesDiff').textContent = fmtTZS(diff);
-  $('shortageRemainingText').textContent =
-    diff < 0 ? `Upungufu: TZS ${formatNumber(Math.abs(diff))}` :
-    diff > 0 ? `Ziada: TZS ${formatNumber(diff)}` : 'Hakuna tofauti';
-
-  $('reasonsBox').classList.toggle('hidden', diff >= 0);
-}
-
-function addReasonRow(type='', other='', amount=''){
-  const node = $('reasonTemplate').content.firstElementChild.cloneNode(true);
-  const typeEl = node.querySelector('.reasonType');
-  const otherEl = node.querySelector('.reasonOther');
-  const amountEl = node.querySelector('.reasonAmount');
-  const removeBtn = node.querySelector('.removeReasonBtn');
-
-  typeEl.value = type;
-  otherEl.value = other;
-  amountEl.value = amount ? formatNumber(amount) : '';
-  if (type === 'Other') otherEl.classList.remove('hidden');
-
-  typeEl.addEventListener('change', () => {
-    otherEl.classList.toggle('hidden', typeEl.value !== 'Other');
-    if (typeEl.value !== 'Other') otherEl.value = '';
-  });
-  amountEl.addEventListener('input', () => {
-    const val = parseMoney(amountEl.value);
-    amountEl.value = val ? formatNumber(val) : '';
-  });
-  removeBtn.addEventListener('click', () => node.remove());
-
-  $('reasonsList').appendChild(node);
-}
-
-async function loadInit(date){
-  const data = await apiCall('getInit', { date, system: APP_MODE }, true, 'Loading…', 'Fetching dashboard');
-  renderDashboard(data.dashboard || {});
-}
-
-async function login(){
-  const username = $('username').value.trim().toLowerCase();
-  const password = $('password').value;
-  if (!username || !password) return showAlert('Weka username na password', 'error', 'login');
-
-  try{
-    const data = await apiCall('login', { username, password, system: APP_MODE }, false, 'Logging in…', 'Checking credentials');
-    sessionToken = data.token;
-    currentUser = data.user || { username, name: username, role: 'Cashier' };
-    localStorage.setItem('cashier_username', username);
-    $('userDisplay').textContent = `${currentUser.name || currentUser.username} (${currentUser.role || 'User'})`;
-    $('loginScreen').classList.add('hidden');
-    $('mainScreen').classList.remove('hidden');
-    $('workDate').value = $('workDate').value || todayISO();
-    await loadInit($('workDate').value);
-    showAlert(`Welcome ${currentUser.name || currentUser.username}!`, 'success');
-  } catch(e){
-    showAlert(e.message || 'Invalid username or password', 'error', 'login');
+  const rawDiff = counted - system;
+  const absRaw = Math.abs(rawDiff);
+  const isShortage = (rawDiff < 0 && absRaw >= 1000);
+  
+  let totalReduction = 0;
+  let reasonsBox = $('reasonsBox');
+  
+  if (isShortage) {
+    totalReduction = computeReduction();
+    reasonsBox.classList.remove('hidden');
+    // if no reason rows exist, add one default row for convenience
+    if (document.querySelectorAll('#reasonsList .reason-row').length === 0) addReasonRow();
+  } else {
+    reasonsBox.classList.add('hidden');
+    // clear reasons list when shortage disappears
+    if (document.querySelectorAll('#reasonsList .reason-row').length > 0) {
+      $('reasonsList').innerHTML = '';
+    }
+  }
+  
+  // Effective displayed difference: if shortage, reduce by totalReduction (but cannot become positive)
+  let displayDiff = rawDiff;
+  let shortageCoveredMsg = '';
+  if (isShortage) {
+    let coveredAmount = Math.min(totalReduction, absRaw);
+    let remainingShortage = absRaw - coveredAmount;
+    displayDiff = -remainingShortage;
+    if (remainingShortage <= 0) {
+      shortageCoveredMsg = `✅ Upungufu umefunikwa kabisa (Sababu: TZS ${formatNumber(totalReduction)})`;
+      $('shortageStatus').className = 'shortage-badge success';
+      $('shortageStatus').textContent = '✓ Shortage fully covered';
+    } else {
+      shortageCoveredMsg = `⚠️ Bado upungufu: TZS ${formatNumber(remainingShortage)} (Sababu zimepunguza TZS ${formatNumber(totalReduction)})`;
+      $('shortageStatus').className = 'shortage-badge warning';
+      $('shortageStatus').textContent = `⚠️ Remaining shortage: TZS ${formatNumber(remainingShortage)}`;
+    }
+    $('reductionFeedback').innerHTML = `🔻 Reasons reduction: TZS ${formatNumber(totalReduction)}`;
+  } else {
+    $('shortageStatus').textContent = rawDiff >= 0 ? '✓ Hakuna shortage (Ziada au sawa)' : '⚠️ Shortage < 1000 (haijalishi)';
+    $('shortageStatus').className = 'shortage-badge success';
+    $('reductionFeedback').innerHTML = rawDiff < 0 ? 'Upungufu mdogo sana, hauhitaji sababu.' : '';
+    displayDiff = rawDiff;
+  }
+  
+  $('cashVsSalesDiff').textContent = fmtTZS(displayDiff);
+  if (isShortage && totalReduction > 0) {
+    $('reductionFeedback').style.display = 'block';
+  } else {
+    $('reductionFeedback').style.display = 'block';
   }
 }
 
-function logout(){
-  sessionToken = null;
-  currentUser = null;
-  location.reload();
+// Add reason row with Lipa Mpesa / Other
+function addReasonRow(reasonType='', otherText='', amountVal=0) {
+  const container = $('reasonsList');
+  const div = document.createElement('div');
+  div.className = 'reason-row';
+  div.innerHTML = `
+    <select class="reasonType">
+      <option value="">Chagua Sababu</option>
+      <option value="Lipa Mpesa">💸 Lipa Mpesa</option>
+      <option value="Other">📝 Other (andika sababu)</option>
+    </select>
+    <input type="text" class="reasonOther" placeholder="Sababu halisi (kama Other)" style="display: none;">
+    <input type="text" class="reasonAmount" placeholder="Kiasi (TZS)" value="${amountVal ? formatNumber(amountVal) : ''}">
+    <button type="button" class="removeReasonBtn secondary-btn" style="background:#fee2e2; color:#b91c1c;">✖</button>
+  `;
+  const typeSel = div.querySelector('.reasonType');
+  const otherInp = div.querySelector('.reasonOther');
+  const amountInp = div.querySelector('.reasonAmount');
+  const removeBtn = div.querySelector('.removeReasonBtn');
+  
+  if (reasonType) typeSel.value = reasonType;
+  if (otherText) otherInp.value = otherText;
+  if (amountVal) amountInp.value = formatNumber(amountVal);
+  
+  const toggleOther = () => { otherInp.style.display = (typeSel.value === 'Other') ? 'block' : 'none'; };
+  toggleOther();
+  
+  typeSel.addEventListener('change', () => { toggleOther(); updateDiffAndShortageUI(); });
+  amountInp.addEventListener('input', () => { let amt = parseMoney(amountInp.value); amountInp.value = amt ? formatNumber(amt) : ''; updateDiffAndShortageUI(); });
+  otherInp.addEventListener('input', () => updateDiffAndShortageUI());
+  removeBtn.addEventListener('click', () => { div.remove(); updateDiffAndShortageUI(); });
+  
+  container.appendChild(div);
+  updateDiffAndShortageUI();
 }
 
-async function refreshDashboardOnly(){
-  try{
-    const date = $('workDate').value;
-    const data = await apiCall('getDashboard', { date, system: APP_MODE }, true, 'Refreshing…', 'Updating dashboard');
-    renderDashboard(data.dashboard || {});
-    showAlert('Dashboard updated', 'success');
-  } catch(e){
-    showAlert(e.message, 'error');
+// Collect reasons for saving (only those that are valid and reduce shortage)
+function collectValidReasons() {
+  const rows = document.querySelectorAll('#reasonsList .reason-row');
+  const reasons = [];
+  for (let row of rows) {
+    const typeSel = row.querySelector('.reasonType');
+    const otherInp = row.querySelector('.reasonOther');
+    const amountInp = row.querySelector('.reasonAmount');
+    if (!typeSel || !amountInp) continue;
+    const reasonType = typeSel.value;
+    let amount = parseMoney(amountInp.value);
+    if (amount <= 0) continue;
+    if (reasonType === 'Lipa Mpesa') {
+      reasons.push({ category: 'Lipa Mpesa', amount, note: 'Lipa Mpesa shortage reduction' });
+    } 
+    else if (reasonType === 'Other') {
+      const otherText = otherInp ? otherInp.value.trim() : '';
+      if (otherText !== '') reasons.push({ category: otherText, amount, note: 'Other reason explanation' });
+    }
   }
+  return reasons;
 }
 
-async function addTx({date, type, category, amount, source, note}){
-  return await apiCall('addTx', {
-    date, type, category, amount: String(amount), source, note,
-    cashier: currentUser?.username || 'Unknown',
-    ref: makeRef(),
-    system: APP_MODE
-  }, true, 'Saving…', 'Recording transaction');
-}
-
-async function saveCashAndSales(){
+// =============== SAVE CASH & SALES WITH REASONS ===============
+async function saveCashAndSales() {
   const btn = $('saveCashAndSalesBtn');
   btn.disabled = true;
-  try{
+  try {
     const date = $('workDate').value;
     const systemAmount = parseMoney($('systemSalesAmount').value);
     const cashAmount = parseMoney($('cashCountAmount').value);
     const note = $('cashCountNote').value.trim();
-
-    if (!date) return showAlert('Chagua tarehe', 'error');
-    if (systemAmount <= 0 && cashAmount <= 0) return showAlert('Weka kiasi sahihi', 'error');
-
-    await addTx({
-      date, type: 'CASH_COUNT', category: 'System Sales vs Cash Count',
-      amount: cashAmount, source: 'SYSTEM',
-      note: JSON.stringify({ systemSales: systemAmount, countedCash: cashAmount, note })
-    });
-
-    const diff = cashAmount - systemAmount;
-    if (diff < 0){
-      const rows = [...$('reasonsList').children];
-      for (const row of rows){
-        const type = row.querySelector('.reasonType').value;
-        const other = row.querySelector('.reasonOther').value.trim();
-        const amount = parseMoney(row.querySelector('.reasonAmount').value);
-        if (!type || amount <= 0) continue;
-        if (type === 'Other' && !other) {
-          return showAlert('Ukichagua Other andika sababu', 'error');
-        }
-        await addTx({
-          date, type:'CASH_REASON', category: type === 'Other' ? other : type,
-          amount, source:'REASON', note:'Shortage explanation'
+    if (!date) throw new Error('Chagua tarehe');
+    if (systemAmount <= 0) throw new Error('Weka mauzo ya mfumo');
+    if (cashAmount <= 0) throw new Error('Weka cash iliyohesabiwa');
+    
+    const rawDiff = cashAmount - systemAmount;
+    const absDiff = Math.abs(rawDiff);
+    const isShortage = (rawDiff < 0 && absDiff >= 1000);
+    
+    // Build transactions array
+    const transactions = [];
+    // 1) System sales record
+    transactions.push({ date, type:'CASH_COUNT', category:'System Sales', amount:systemAmount, source:'SYSTEM', note:`System sales: ${note || ''}`, cashier:currentUser?.username });
+    // 2) Cash counted record
+    transactions.push({ date, type:'CASH_COUNT', category:'Cash Counted', amount:cashAmount, source:'OFFICE', note:`Physical cash: ${note || ''}`, cashier:currentUser?.username });
+    
+    // 3) If shortage >= 1000, we must validate reasons cover it
+    if (isShortage) {
+      const reasons = collectValidReasons();
+      const totalReduction = reasons.reduce((sum,r)=>sum+r.amount,0);
+      const remaining = absDiff - totalReduction;
+      if (remaining > 0 && remaining >= 1000) {
+        throw new Error(`Upungufu bado haujaelezwa kabisa. Bado TZS ${formatNumber(remaining)}. Ongeza sababu za kutosha.`);
+      }
+      // add each reason as separate transaction
+      for (let r of reasons) {
+        transactions.push({
+          date, type:'CASH_REASON', category:r.category, amount:r.amount, source:'REASON', note:r.note, cashier:currentUser?.username
         });
       }
+    } else if (rawDiff < 0 && absDiff < 1000) {
+      // small shortage ignore, no reasons needed
+      showAlert(`Upungufu mdogo wa TZS ${formatNumber(absDiff)} umepuuzwa, hakuna sababu zinazohitajika.`, 'info');
     }
-
+    
+    // Bulk save all transactions
+    await apiCall('addBulkTx', { transactions: JSON.stringify(transactions) }, true, 'Saving...', 'Recording cash & reasons');
+    
+    // Reset form
     $('systemSalesAmount').value = '';
     $('cashCountAmount').value = '';
     $('cashCountNote').value = '';
     $('reasonsList').innerHTML = '';
-    $('reasonsBox').classList.add('hidden');
-    calcDiffUI();
+    updateDiffAndShortageUI();
     await refreshDashboardOnly();
-    showAlert('Mauzo na cash vimehifadhiwa', 'success');
-  } catch(e){
+    showAlert('Mauzo, Cash & Reasons zimehifadhiwa kikamilifu!', 'success');
+  } catch(e) {
     showAlert(e.message, 'error');
   } finally {
     btn.disabled = false;
   }
 }
 
-async function saveDeposit(){
-  const btn = $('saveDepositBtn');
-  btn.disabled = true;
-  try{
-    const date = $('workDate').value;
-    const office = parseMoney($('depositOffice').value);
-    const director = parseMoney($('depositDirector').value);
-    const note = $('depositNote').value.trim();
-
-    if (!date) return showAlert('Chagua tarehe', 'error');
-    if (office <= 0 && director <= 0) return showAlert('Weka angalau kiasi kimoja', 'error');
-
-    if (office > 0){
-      await addTx({ date, type:'DEPOSIT', category:'Office Deposit', amount:office, source:'OFFICE', note });
-    }
-    if (director > 0){
-      await addTx({ date, type:'DEPOSIT', category:'Director Deposit', amount:director, source:'DIRECTOR', note });
-    }
-
-    $('depositOffice').value = '';
-    $('depositDirector').value = '';
-    $('depositNote').value = '';
+async function refreshDashboardOnly() { try { const date=$('workDate').value; const data=await apiCall('getDashboard',{date,system:'CASHIER'},true,'Refreshing...',''); renderDashboard(data.dashboard||{}); showAlert('Dashboard updated','success'); } catch(e){ showAlert(e.message,'error'); } }
+async function saveDeposit() {
+  const btn=$('saveDepositBtn'); btn.disabled=true;
+  try {
+    const date=$('workDate').value;
+    const office=parseMoney($('depositOffice').value);
+    const director=parseMoney($('depositDirector').value);
+    const note=$('depositNote').value.trim();
+    if(!date) throw new Error('Chagua tarehe');
+    if(office<=0 && director<=0) throw new Error('Weka angalau kiasi');
+    const transactions=[];
+    if(office>0) transactions.push({date,type:'DEPOSIT',category:'Bank Deposit',amount:office,source:'OFFICE',note,cashier:currentUser?.username});
+    if(director>0) transactions.push({date,type:'DEPOSIT',category:'Bank Deposit',amount:director,source:'DIRECTOR',note,cashier:currentUser?.username});
+    await apiCall('addBulkTx',{transactions:JSON.stringify(transactions)},true,'Saving deposit...','');
+    $('depositOffice').value=''; $('depositDirector').value=''; $('depositNote').value='';
     await refreshDashboardOnly();
-    showAlert('Deposit imehifadhiwa', 'success');
-  } catch(e){
-    showAlert(e.message, 'error');
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-function normalizeRows(data){
-  return Array.isArray(data) ? data : (data.rows || data.transactions || []);
-}
-
-function filterCashierSearchRows(rows){
-  const allowed = new Set(['CASH_COUNT', 'CASH_REASON', 'DEPOSIT']);
-  return rows.filter(r => allowed.has(r.type));
-}
-
-function renderSearchResults(rows){
-  const tbody = $('searchResultsBody');
-  const summary = $('searchSummary');
-  if (!rows.length){
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:18px;">Hakuna matokeo</td></tr>';
-    summary.textContent = 'Jumla: TZS 0';
-    return;
-  }
-  let total = 0;
-  tbody.innerHTML = rows.map(t => {
-    total += Number(t.amount || 0);
-    return `
-      <tr>
-        <td>${t.date || '-'}</td>
-        <td>${t.type || '-'}</td>
-        <td>${t.category || '-'}</td>
-        <td style="text-align:right;">TZS ${formatNumber(t.amount)}</td>
-        <td>${t.source || '-'}</td>
-        <td>${(t.note || '-').toString().replace(/</g,'&lt;')}</td>
-        <td>${t.cashier || '-'}</td>
-      </tr>
-    `;
-  }).join('');
-  summary.textContent = `Jumla: TZS ${formatNumber(total)}`;
+    showAlert('Deposit saved','success');
+  } catch(e){ showAlert(e.message,'error'); } finally { btn.disabled=false; }
 }
 
 async function searchTransactions(){
-  try{
-    const payload = {
-      dateFrom: $('searchDateFrom').value,
-      dateTo: $('searchDateTo').value,
-      type: $('searchType').value,
-      source: $('searchSource').value,
-      category: $('searchCategoryText').value.trim(),
-      system: APP_MODE
-    };
-    const data = await apiCall('searchTransactions', payload, true, 'Searching…', 'Fetching transactions');
-    const rows = filterCashierSearchRows(normalizeRows(data));
-    renderSearchResults(rows);
-    showAlert('Search completed', 'success');
-  } catch(e){
-    showAlert(e.message, 'error');
-  }
+  try {
+    const payload={ dateFrom:$('searchDateFrom').value, dateTo:$('searchDateTo').value, type:$('searchType').value, source:$('searchSource').value, category:$('searchCategoryText').value.trim(), system:'CASHIER' };
+    const data=await apiCall('searchTransactions',payload,true,'Searching...','');
+    let rows=Array.isArray(data)?data:(data.rows||data.transactions||[]);
+    rows=rows.filter(r=>['CASH_COUNT','CASH_REASON','DEPOSIT'].includes(r.type));
+    const tbody=$('searchResultsBody');
+    let total=0;
+    if(!rows.length){ tbody.innerHTML='<tr><td colspan="7" style="text-align:center;">Hakuna matokeo</td></tr>'; $('searchSummary').textContent='Jumla: TZS 0'; return; }
+    tbody.innerHTML=rows.map(t=>{ total+=Number(t.amount||0); return `<tr><td>${t.date||'-'}</td><td>${t.type||'-'}</td><td>${t.category||'-'}</td><td style="text-align:right;">TZS ${formatNumber(t.amount)}</td><td>${t.source||'-'}</td><td>${(t.note||'-').substring(0,60)}</td><td>${t.cashier||'-'}</td></tr>`; }).join('');
+    $('searchSummary').textContent=`Jumla: TZS ${formatNumber(total)}`;
+    showAlert('Search completed','success');
+  } catch(e){ showAlert(e.message,'error'); }
 }
-
 function exportSearchResults(){
-  const rows = [...document.querySelectorAll('#searchResultsBody tr')];
-  if (!rows.length || rows[0].children.length === 1){
-    return showAlert('Hakuna data ya kuexport', 'warning');
-  }
-  let csv = 'Tarehe,Aina,Category,Kiasi,Chanzo,Maelezo,Cashier\n';
-  rows.forEach(row => {
-    const cols = [...row.querySelectorAll('td')].map(td => `"${td.textContent.replace(/"/g,'""')}"`);
-    csv += cols.join(',') + '\n';
-  });
-  const blob = new Blob([csv], {type:'text/csv'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `cashier_search_${todayISO()}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  const rows=[...document.querySelectorAll('#searchResultsBody tr')];
+  if(!rows.length||rows[0].cells.length<2){ showAlert('No data to export','warning'); return; }
+  let csv='Tarehe,Aina,Category,Kiasi,Chanzo,Maelezo,Cashier\n';
+  rows.forEach(row=>{ const cols=[...row.querySelectorAll('td')].map(td=>`"${td.textContent.replace(/"/g,'""')}"`); csv+=cols.join(',')+'\n'; });
+  const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`cashier_export_${todayISO()}.csv`; a.click(); URL.revokeObjectURL(a.href);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  $('workDate').value = todayISO();
-  $('searchDateFrom').value = todayISO();
-  $('searchDateTo').value = todayISO();
+async function login(){
+  const username=$('username').value.trim().toLowerCase();
+  const password=$('password').value;
+  if(!username||!password) return showAlert('Weka username na password','error','login');
+  try{
+    const data=await apiCall('login',{username,password,system:'CASHIER'},false,'Logging in...','');
+    sessionToken=data.token; currentUser=data.user||{username,name:username,role:'Cashier'};
+    localStorage.setItem('cashier_username',username);
+    $('userDisplay').textContent=`${currentUser.name||currentUser.username} (Cashier)`;
+    $('loginScreen').classList.add('hidden'); $('mainScreen').classList.remove('hidden');
+    $('workDate').value=$('workDate').value||todayISO();
+    await loadInit($('workDate').value);
+    showAlert(`Welcome ${currentUser.name||currentUser.username}!`,'success');
+  } catch(e){ showAlert(e.message,'error','login'); }
+}
+function logout(){ sessionToken=null; location.reload(); }
 
-  ['systemSalesAmount','cashCountAmount','depositOffice','depositDirector'].forEach(id => setMoneyInputFormatting($(id)));
-
-  $('loginBtn').addEventListener('click', login);
-  $('demoFillBtn').addEventListener('click', () => $('username').value = localStorage.getItem('cashier_username') || '');
-  $('logoutBtn').addEventListener('click', logout);
-  $('refreshBtn').addEventListener('click', refreshDashboardOnly);
-
-  $('tabCashCount').addEventListener('click', () => setActiveTab('CashCount'));
-  $('tabDeposit').addEventListener('click', () => setActiveTab('Deposit'));
-  $('tabSearch').addEventListener('click', () => setActiveTab('Search'));
-
-  $('systemSalesAmount').addEventListener('input', calcDiffUI);
-  $('cashCountAmount').addEventListener('input', calcDiffUI);
-  $('addReasonBtn').addEventListener('click', () => addReasonRow());
-  $('saveCashAndSalesBtn').addEventListener('click', saveCashAndSales);
-  $('saveDepositBtn').addEventListener('click', saveDeposit);
-  $('searchBtn').addEventListener('click', searchTransactions);
-  $('exportSearchBtn').addEventListener('click', exportSearchResults);
+// Event listeners
+document.addEventListener('DOMContentLoaded',()=>{
+  $('workDate').value=todayISO(); $('searchDateFrom').value=todayISO(); $('searchDateTo').value=todayISO();
+  ['systemSalesAmount','cashCountAmount','depositOffice','depositDirector'].forEach(id=>setMoneyInput($(id)));
+  $('loginBtn').addEventListener('click',login); $('demoFillBtn').addEventListener('click',()=>$('username').value=localStorage.getItem('cashier_username')||'');
+  $('logoutBtn').addEventListener('click',logout); $('refreshBtn').addEventListener('click',refreshDashboardOnly);
+  $('tabCashCount').addEventListener('click',()=>setActiveTab('CashCount')); $('tabDeposit').addEventListener('click',()=>setActiveTab('Deposit')); $('tabSearch').addEventListener('click',()=>setActiveTab('Search'));
+  $('systemSalesAmount').addEventListener('input',updateDiffAndShortageUI); $('cashCountAmount').addEventListener('input',updateDiffAndShortageUI);
+  $('addReasonBtn').addEventListener('click',()=>addReasonRow());
+  $('saveCashAndSalesBtn').addEventListener('click',saveCashAndSales);
+  $('saveDepositBtn').addEventListener('click',saveDeposit);
+  $('searchBtn').addEventListener('click',searchTransactions); $('exportSearchBtn').addEventListener('click',exportSearchResults);
+  updateDiffAndShortageUI();
 });
 </script>
 </body>
